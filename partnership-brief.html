@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בריף שותפות — מערכת לאיגוד וניהול מידע גיאו-מרחבי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1e8;
+    --card:#faf8f2;
+    --ink:#1c1e1a;
+    --ink-soft:#4d5046;
+    --olive:#3d4a2a;
+    --olive-bright:#6b7d3f;
+    --orange:#c2552b;
+    --line:#d6cfb9;
+    --slate:#5a6472;
+    --shadow:rgba(28,30,26,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Assistant',sans-serif;
+    font-weight:400;
+    line-height:1.75;
+    font-size:17px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 26px;}
+  /* topographic background lines */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;opacity:.5;
+    background-image:
+      repeating-linear-gradient(115deg, transparent 0 38px, rgba(61,74,42,.04) 38px 39px),
+      radial-gradient(circle at 80% 12%, rgba(194,85,43,.06), transparent 38%),
+      radial-gradient(circle at 8% 78%, rgba(61,74,42,.07), transparent 42%);
+  }
+  /* ---- cover ---- */
+  .cover{
+    padding:78px 0 54px;
+    border-bottom:3px solid var(--ink);
+    position:relative;
+  }
+  .kicker{
+    font-family:'Space Mono',monospace;
+    font-size:12.5px;letter-spacing:.12em;
+    color:var(--orange);text-transform:uppercase;
+    display:flex;gap:14px;align-items:center;margin-bottom:26px;
+  }
+  .kicker::after{content:"";height:1px;flex:1;background:var(--line);}
+  h1.title{
+    font-family:'Frank Ruhl Libre',serif;
+    font-weight:900;font-size:46px;line-height:1.15;
+    letter-spacing:-.01em;margin-bottom:18px;
+  }
+  .subtitle{
+    font-size:19px;color:var(--ink-soft);font-weight:600;
+    max-width:620px;margin-bottom:34px;
+  }
+  .meta-row{
+    display:flex;flex-wrap:wrap;gap:10px 30px;
+    font-family:'Space Mono',monospace;font-size:12.5px;
+    color:var(--slate);padding-top:22px;border-top:1px solid var(--line);
+  }
+  .meta-row b{color:var(--ink);font-weight:700;}
+  /* ---- exec summary ---- */
+  .exec{
+    background:var(--ink);color:var(--paper);
+    padding:38px 40px;margin:46px 0;
+    border-radius:3px;position:relative;
+  }
+  .exec h2{
+    font-family:'Space Mono',monospace;font-size:13px;
+    letter-spacing:.14em;text-transform:uppercase;
+    color:#c9b98a;margin-bottom:18px;font-weight:700;
+  }
+  .exec p{font-size:17.5px;line-height:1.8;color:#e9e6da;}
+  .exec p + p{margin-top:14px;}
+  .exec .hl{color:#fff;font-weight:700;border-bottom:2px solid var(--orange);}
+  /* ---- TOC ---- */
+  .toc{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:3px;padding:26px 32px;margin:40px 0;
+  }
+  .toc h3{
+    font-family:'Space Mono',monospace;font-size:12px;
+    letter-spacing:.12em;text-transform:uppercase;
+    color:var(--olive);margin-bottom:14px;
+  }
+  .toc ol{list-style:none;counter-reset:toc;
+    columns:2;column-gap:36px;}
+  .toc li{counter-increment:toc;padding:5px 0;font-size:15px;
+    break-inside:avoid;}
+  .toc li::before{
+    content:counter(toc,decimal-leading-zero);
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--orange);margin-left:10px;font-weight:700;
+  }
+  .toc a{color:var(--ink-soft);text-decoration:none;}
+  .toc a:hover{color:var(--ink);text-decoration:underline;}
+  /* ---- sections ---- */
+  section{padding:40px 0;border-bottom:1px solid var(--line);}
+  .sec-num{
+    font-family:'Space Mono',monospace;font-size:13px;
+    color:var(--orange);font-weight:700;letter-spacing:.1em;
+    display:block;margin-bottom:6px;
+  }
+  h2.sec{
+    font-family:'Frank Ruhl Libre',serif;font-weight:700;
+    font-size:31px;line-height:1.2;margin-bottom:8px;
+    letter-spacing:-.01em;
+  }
+  h3{
+    font-family:'Frank Ruhl Libre',serif;font-weight:700;
+    font-size:21px;margin:28px 0 10px;color:var(--olive);
+  }
+  h4{
+    font-family:'Assistant',sans-serif;font-weight:700;
+    font-size:17px;margin:20px 0 6px;color:var(--ink);
+  }
+  p{margin-bottom:14px;}
+  p .em{font-weight:700;color:var(--olive);}
+  p .orange{color:var(--orange);font-weight:700;}
+  .lead{font-size:18.5px;color:var(--ink-soft);font-weight:600;margin-bottom:20px;}
+  ul.clean{list-style:none;margin:12px 0 18px;}
+  ul.clean li{position:relative;padding:6px 24px 6px 0;}
+  ul.clean li::before{
+    content:"▪";position:absolute;right:0;top:6px;
+    color:var(--orange);font-size:14px;
+  }
+  ul.clean li b{color:var(--ink);}
+  /* ---- callout boxes ---- */
+  .box{
+    border-radius:3px;padding:22px 26px;margin:24px 0;
+    border-right:4px solid;font-size:16px;
+  }
+  .box .tag{
+    font-family:'Space Mono',monospace;font-size:11.5px;
+    letter-spacing:.1em;text-transform:uppercase;
+    font-weight:700;display:block;margin-bottom:8px;
+  }
+  .box.insight{background:#eef0e6;border-color:var(--olive-bright);}
+  .box.insight .tag{color:var(--olive);}
+  .box.warn{background:#f7e9e2;border-color:var(--orange);}
+  .box.warn .tag{color:var(--orange);}
+  .box.opp{background:#e8edf0;border-color:var(--slate);}
+  .box.opp .tag{color:var(--slate);}
+  /* ---- tables ---- */
+  table{
+    width:100%;border-collapse:collapse;margin:20px 0;
+    font-size:14.5px;background:var(--card);
+    border:1px solid var(--line);
+  }
+  th{
+    background:var(--ink);color:var(--paper);
+    font-family:'Space Mono',monospace;font-size:11.5px;
+    letter-spacing:.06em;text-transform:uppercase;
+    padding:11px 14px;text-align:right;font-weight:700;
+  }
+  td{padding:11px 14px;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  tr:nth-child(even) td{background:#f1ede1;}
+  td b{color:var(--olive);}
+  /* ---- module cards ---- */
+  .mod{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:3px;padding:20px 24px;margin:14px 0;
+    position:relative;
+  }
+  .mod .mid{
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--orange);font-weight:700;
+  }
+  .mod h4{margin-top:2px;margin-bottom:6px;font-size:18px;}
+  .mod p{font-size:15px;margin-bottom:0;color:var(--ink-soft);}
+  /* ---- phase labels ---- */
+  .phase{
+    display:flex;gap:14px;align-items:flex-start;
+    padding:16px 0;border-bottom:1px dashed var(--line);
+  }
+  .phase:last-child{border-bottom:none;}
+  .phase .em-ico{font-size:24px;line-height:1;flex-shrink:0;}
+  .phase .pbody h4{margin:0 0 3px;}
+  .phase .pbody p{margin:0;font-size:15px;color:var(--ink-soft);}
+  .phase .ptime{
+    font-family:'Space Mono',monospace;font-size:11.5px;
+    color:var(--orange);font-weight:700;margin-bottom:3px;
+  }
+  /* ---- footer ---- */
+  footer{
+    padding:46px 0 60px;text-align:center;
+  }
+  footer .fmark{
+    font-family:'Frank Ruhl Libre',serif;font-weight:900;
+    font-size:22px;margin-bottom:8px;
+  }
+  footer p{
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--slate);margin:0;
+  }
+  .divider-dots{
+    text-align:center;color:var(--line);
+    font-size:18px;letter-spacing:.5em;padding:8px 0;
+  }
+  strong{font-weight:700;}
+  a.ext{color:var(--orange);text-decoration:none;border-bottom:1px solid var(--line);}
+  @media(max-width:640px){
+    body{font-size:16px;}
+    h1.title{font-size:34px;}
+    h2.sec{font-size:25px;}
+    .toc ol{columns:1;}
+    .exec{padding:28px 24px;}
+    .wrap{padding:0 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ============ COVER ============ -->
+  <div class="cover">
+    <div class="kicker">מסמך פנימי · טיוטה לדיון · חסוי</div>
+    <h1 class="title">מערכת לאיגוד וניהול<br>מידע גיאו-מרחבי</h1>
+    <p class="subtitle">בריף שותפות — הזדמנות הקמה במסלול DefTech / Dual-Use, דרך מאיץ ProtechT#3</p>
+    <div class="meta-row">
+      <span>הוכן ע״י <b>ליה מסיקה</b></span>
+      <span>גרסה <b>0.1</b></span>
+      <span>נמען <b>שותף / מנהל פרויקט פוטנציאלי</b></span>
+      <span>סטטוס <b>טיוטה</b></span>
+    </div>
+  </div>
+  <!-- ============ EXEC SUMMARY ============ -->
+  <div class="exec">
+    <h2>// תקציר מנהלים</h2>
+    <p>אנחנו רוצים להקים <span class="hl">פלטפורמה אחת שמאחדת את כל סוגי המידע הגיאו-מרחבי</span> — שכבות וקטוריות, אורתופוטו, קובצי GDB ו-Shapefiles, קובצי HTML ונתונים נלווים — לתוך מערכת אחת שכופה תקן אחיד, מחזיקה רק שכבות מתוקנות, ויודעת לנתח, להשוות לאורך זמן, להמיר פורמטים ולייצא קבצים עם סיווגים.</p>
+    <p>נקודת הכניסה לשוק היא <span class="hl">מאיץ DefTech ישראלי מוביל</span> — ללא עלות, ללא אקוויטי. מודל העבודה הוא <span class="hl">Dual-Use</span>: לקוחות אזרחיים שמשלמים מהיום הראשון (רשויות מקומיות, חברות תשתית), עם השוק הביטחוני כיעד אסטרטגי ארוך-טווח.</p>
+    <p>המסמך הזה מסביר מה זה DefTech, מה ההזדמנות, מה הבעיה שאנחנו פותרים, מה המערכת תכלול, איך היא בנויה, ומה אסטרטגיית ה-MVP — כדי שתוכל להחליט אם אתה רוצה להיכנס כשותף ומנהל הפרויקט.</p>
+  </div>
+  <!-- ============ TOC ============ -->
+  <div class="toc">
+    <h3>תוכן העניינים</h3>
+    <ol>
+      <li><a href="#s1">למה אתה קורא את זה</a></li>
+      <li><a href="#s2">מה זה DefTech ו-Dual-Use</a></li>
+      <li><a href="#s3">ההזדמנות: מאיץ ProtechT#3</a></li>
+      <li><a href="#s4">הבעיה שאנחנו פותרים</a></li>
+      <li><a href="#s5">הפתרון: החזון</a></li>
+      <li><a href="#s6">מה המערכת תכלול — מודולים</a></li>
+      <li><a href="#s7">המבנה הטכני והארכיטקטורה</a></li>
+      <li><a href="#s8">אסטרטגיית MVP — הוודג'</a></li>
+      <li><a href="#s9">שוק, תחרות ו-Go-to-Market</a></li>
+      <li><a href="#s10">הצוות ותפקיד השותף</a></li>
+      <li><a href="#s11">ציר זמן וצעדים הבאים</a></li>
+      <li><a href="#s12">עקרון ה-Clean Room</a></li>
+    </ol>
+  </div>
+  <!-- ============ 1 ============ -->
+  <section id="s1">
+    <span class="sec-num">01 / INTRO</span>
+    <h2 class="sec">למה אתה קורא את זה</h2>
+    <p class="lead">אני מחפשת שותף שינהל את הפרויקט הזה איתי — מישהו שייקח אחריות על הניהול, התכנון, וההתנהלות מול המאיץ והלקוחות, בזמן שאני מרכזת את הצד הטכני ואת הידע בתחום.</p>
+    <p>יש לי רקע עמוק בעבודה עם מידע גיאו-מרחבי ותקנים — עבודה מסודרת עם GDB ו-Shapefiles, ניתוחי שינויי קרקע, חישובי גובה למבנים, התאמת שכבות לתקנים, סיווגי שדות, ותיקוני טופולוגיה. מתוך הניסיון הזה התגבש רעיון: כל מה שעשיתי ידנית, שוב ושוב, אפשר לאחד למוצר אחד.</p>
+    <p>המסמך הזה מפרט את הרעיון <span class="em">לפרטי פרטים</span> — מה הוא, למה עכשיו, ואיך הוא נראה כעסק. המטרה: שתבין את כל התמונה ותחליט אם אתה בפנים.</p>
+  </section>
+  <!-- ============ 2 ============ -->
+  <section id="s2">
+    <span class="sec-num">02 / CONTEXT</span>
+    <h2 class="sec">מה זה DefTech ו-Dual-Use</h2>
+    <p><span class="em">DefTech</span> (Defense Technology) הוא תחום הטכנולוגיות לעולם הביטחון — מערכות, תוכנה וחומרה שמשרתות את צה״ל, גופי הביטחון וה-HLS (Homeland Security). אחרי השנים האחרונות זה אחד התחומים החמים בעולם הסטארטאפים הישראלי: יש ביקוש אמיתי, תקציבים, ומשקיעים שחזרו להיכנס לתחום.</p>
+    <p><span class="em">Dual-Use</span> ("שימוש כפול") הוא טכנולוגיה שמשרתת גם את השוק הביטחוני וגם את השוק האזרחי. זו האסטרטגיה החכמה לסטארטאפ צעיר, ומסיבה פשוטה:</p>
+    <ul class="clean">
+      <li><b>הרכש הביטחוני איטי.</b> מחזור מכירה לגוף ביטחוני יכול לקחת 18–24 חודשים. סטארטאפ צעיר לא שורד כל-כך הרבה זמן בלי הכנסות.</li>
+      <li><b>הלקוח האזרחי מממן את ההמתנה.</b> אותה טכנולוגיה בדיוק נמכרת לרשויות מקומיות, חברות תשתית וחקלאות — מחזורי מכירה קצרים, הכנסות מהיום הראשון.</li>
+      <li><b>זה מקטין סיכון למשקיעים.</b> חברה עם שתי רגליים בשוק נראית הרבה יותר יציבה.</li>
+    </ul>
+    <div class="box insight">
+      <span class="tag">// התובנה המרכזית</span>
+      המוצר שלנו הוא Dual-Use קלאסי: בעיית ניהול המידע הגיאו-מרחבי זהה אצל יחידת מודיעין שדה, עיריית באר שבע, חברת חשמל ומבטח נדל״ן. אנחנו בונים פעם אחת ומוכרים לשני העולמות.
+    </div>
+  </section>
+  <!-- ============ 3 ============ -->
+  <section id="s3">
+    <span class="sec-num">03 / OPPORTUNITY</span>
+    <h2 class="sec">ההזדמנות: מאיץ ProtechT#3</h2>
+    <p class="lead">ProtechT הוא מאיץ ה-DefTech המוביל בישראל, בהובלת SouthUp בשותפות עם Tech7 ו-Hamitbah, ממוקם בנגב המערבי. המחזור השלישי (#3) נפתח כעת להגשות.</p>
+    <h3>תנאי התוכנית</h3>
+    <table>
+      <tr><th>פרמטר</th><th>פירוט</th></tr>
+      <tr><td><b>עלות</b></td><td>אפס. ללא דמי השתתפות.</td></tr>
+      <tr><td><b>אקוויטי</b></td><td>אפס. המאיץ לא לוקח אחוזים מהחברה.</td></tr>
+      <tr><td><b>מחויבות זמן</b></td><td>בערך יום בשבוע — 4–6 שעות בממוצע (מנטורינג, סדנאות, הכנה לפיילוטים).</td></tr>
+      <tr><td><b>פורמט</b></td><td>היברידי. מפגשים ואירועי מפתח במרכז החדשנות של SouthUp בניר-עם.</td></tr>
+      <tr><td><b>פתיחות גאוגרפית</b></td><td>פתוח לסטארטאפים מכל הארץ — לא חובה להיות בדרום, אבל צריך נכונות להגיע ולשתף פעולה בנגב המערבי.</td></tr>
+    </table>
+    <h3>מה מקבלים</h3>
+    <ul class="clean">
+      <li><b>גישה אסטרטגית</b> — מובילי תעשייה ביטחונית, מנכ״לי סטארטאפים, ואנשי מאפ״ת (מנהל המחקר והפיתוח של משרד הביטחון).</li>
+      <li><b>הכוונה מותאמת</b> — סדנאות Go-to-Market לשוק הביטחוני הישראלי והגלובלי, ותמיכה רגולטורית.</li>
+      <li><b>מוכנות למשקיעים</b> — אימון פיץ', קשרי VC, ותמיכה בגיוס מימון לא-מדלל.</li>
+      <li><b>פיילוטים אמיתיים</b> — חיבור לרשויות וגופים אזוריים, גישה לסביבות בדיקה תפעוליות, ו-Demo Day לסיום.</li>
+      <li><b>המשכיות</b> — הזדמנות להיכנס לחממת ה-DefTech של SouthUp בנגב המערבי.</li>
+    </ul>
+    <h3>הבר — מה הם מחפשים</h3>
+    <p>המאיץ מיועד ל<span class="em">סטארטאפים בשלים</span> עם <span class="orange">POC או MVP עובד</span>, צוות מחויב, ונכונות להתמודד עם אתגרים מהשטח. תחומי עניין מוצהרים: רובוטיקה, רחפנים, מודעות מצבית, סייבר ו-HLS, תשתיות חכמות, ולוחמה תת-קרקעית.</p>
+    <div class="box warn">
+      <span class="tag">// נקודה קריטית</span>
+      זה לא מאיץ לרעיון על המפית. צריך להגיע עם משהו עובד שאפשר להדגים. כל אסטרטגיית ה-MVP שלנו (סעיף 8) בנויה סביב המשפט הזה — להגיע ל-Demo Day עם פרוסה אחת שעובדת מצוין, לא עשר שעובדות חצי.
+    </div>
+    <h3>ציר זמן (מבנה ייחוס מהמחזור הקודם)</h3>
+    <p>למחזור #3 יש לאמת את התאריכים המדויקים ישירות באתר התוכנית. למחזור #2 המבנה היה כך:</p>
+    <table>
+      <tr><th>שלב</th><th>תזמון יחסי</th></tr>
+      <tr><td>פתיחת הרשמה</td><td>נקודת ההתחלה</td></tr>
+      <tr><td>וובינר שאלות ותשובות</td><td>~שבועיים אחרי הפתיחה</td></tr>
+      <tr><td>סגירת הרשמה</td><td>~חודש אחרי הפתיחה</td></tr>
+      <tr><td>אירוע פתיחה</td><td>~שבועיים אחרי סגירת ההרשמה</td></tr>
+      <tr><td>Demo Day מסכם</td><td>~3 חודשים אחרי אירוע הפתיחה</td></tr>
+    </table>
+  </section>
+  <!-- ============ 4 ============ -->
+  <section id="s4">
+    <span class="sec-num">04 / PROBLEM</span>
+    <h2 class="sec">הבעיה שאנחנו פותרים</h2>
+    <p class="lead">מידע גיאו-מרחבי בעולם האמיתי הוא בלגן. הוא מפוזר על-פני פורמטים שונים, תקנים שונים, וארגונים שמדברים כל אחד שפה אחרת.</p>
+    <p>כל ארגון שעובד עם מפות — סוכנות מיפוי, רשות מקומית, חברת תשתית, יחידת מודיעין — מתמודד שוב ושוב עם אותם כאבים:</p>
+    <ul class="clean">
+      <li><b>פיצול פורמטים.</b> Shapefile, GDB, KML, GeoJSON, GeoPackage — כל מקור שולח משהו אחר, וההמרה ביניהם ידנית ואיטית.</li>
+      <li><b>חוסר אחידות בתקן.</b> אותו "עמוד תאורה" נקרא בעשר דרכים שונות, עם שדות שונים, סיווגים שונים, וקידוד שונה. אי אפשר לתקשר ולשתף מידע ביעילות.</li>
+      <li><b>שכבות לא תקינות.</b> פוליגונים ב-overlap, קווים חצויים שלא מחוברים, גיאומטריה שבורה — כל אלה דורשים תיקון ידני מייגע.</li>
+      <li><b>אין השוואה טמפורלית פשוטה.</b> לראות מה השתנה בין שתי נקודות זמן, או להשוות למאגר היסטורי, זה תהליך ידני שלוקח שעות.</li>
+      <li><b>זיהוי ידני מאורתופוטו.</b> מישהו יושב ומדגתז ביד — מצייר כל מבנה, כל כביש, כל נקודה — במקום שהמערכת תזהה ותבנה את השכבה.</li>
+    </ul>
+    <p>התוצאה: <span class="em">שעות עבודה אדם אינסופיות</span> שמושקעות בעבודה טכנית-חוזרת במקום בניתוח. זה כאב אוניברסלי, והוא לא נפתר היום בצורה טובה.</p>
+  </section>
+  <!-- ============ 5 ============ -->
+  <section id="s5">
+    <span class="sec-num">05 / VISION</span>
+    <h2 class="sec">הפתרון: החזון</h2>
+    <p class="lead">מערכת אחת שמאגדת את כל סוגי המידע הגיאו-מרחבי, כופה תקן אחיד, מחזיקה רק שכבות מתוקנות, ומשמשת ככלי השוואות, ניתוחים והמרות — עם ייצוא קבצים מסווגים.</p>
+    <p>במקום עשרה כלים נפרדים ועשר תקלות ידניות, נקודת אמת אחת. הרעיון המנחה:</p>
+    <ul class="clean">
+      <li><b>שפה אחידה.</b> המערכת מכתיבה תקן — מבנה שדות, סיווגים, קידוד — כך שכולם מדברים אותה שפה ואפשר לשתף מידע בלי חיכוך.</li>
+      <li><b>רק שכבות מתוקנות.</b> שום דבר לא נכנס למאגר לפני שעבר ולידציה ותיקון. הטופולוגיה תמיד תקינה.</li>
+      <li><b>אינטליגנציה מובנית.</b> המערכת מנתחת אורתופוטו ובונה שכבות בעצמה, משווה לאורך זמן, ומחשבת סטטיסטיקות.</li>
+      <li><b>ייצוא חכם.</b> פלט תקני, מסווג, מוכן להיכנס למערכת התפעולית של הלקוח מהיום הראשון.</li>
+    </ul>
+    <div class="box insight">
+      <span class="tag">// הניסוח במשפט אחד</span>
+      "כלי האוטו-דיגיטיזציה האחרים נותנים לך גיאומטריה. אנחנו נותנים לך שכבה תקנית, מתויגת מלאה, וטופולוגית-תקינה — מוכנה לשימוש."
+    </div>
+  </section>
+  <!-- ============ 6 ============ -->
+  <section id="s6">
+    <span class="sec-num">06 / MODULES</span>
+    <h2 class="sec">מה המערכת תכלול — מודולים</h2>
+    <p class="lead">המערכת מורכבת משבעה מודולים. ביחד הם החזון המלא; ה-MVP (סעיף 8) ייקח פרוסה צרה מתוכם.</p>
+    <div class="mod">
+      <span class="mid">M1</span>
+      <h4>איגוד מידע — Data Aggregation</h4>
+      <p>קליטה של כל סוגי המידע הגיאו-מרחבי למקום אחד: שכבות וקטוריות, אורתופוטו, GDB, Shapefiles, GeoPackage, קובצי HTML ונתונים נלווים. שכבת ה-ingest שמנרמלת הכל לתוך המערכת.</p>
+    </div>
+    <div class="mod">
+      <span class="mid">M2</span>
+      <h4>מנוע תקן וסכמה — Standards & Schema Engine</h4>
+      <p>הלב של המוצר. הגדרת התקן האחיד — מבנה שדות ועמודות, מיפוי משתנים לפי סוגי מבנה / סוגי כביש / סוגי נקודה (עמודי תאורה וכו'), סיווג שדות, וקידוד מצב (תקין / לא תקין). זו השכבה הייחודית שאין למתחרים.</p>
+    </div>
+    <div class="mod">
+      <span class="mid">M3</span>
+      <h4>זיהוי ודיגיטציה אוטומטית — AI Auto-Digitization</h4>
+      <p>ניתוח אורתופוטו וזיהוי מה שנמצא בשטח — בניית Shapefiles עם פוליגונים, פוליליינים ונקודות לפי סוג התקן וסוג המשתנים שזוהו, כולל השמת תכונות (attributes) אוטומטית.</p>
+    </div>
+    <div class="mod">
+      <span class="mid">M4</span>
+      <h4>תיקון טופולוגיה — Topology Repair</h4>
+      <p>תיקון פוליגונים ב-overlap, חיבור קווים חצויים, ו-Repair Geometry כללי. בדיקת צמתים מאורתופוטו — לזהות אם פוליליין הוא כביש חד-סטרי או דו-סטרי. שום שכבה לא יוצאת לא תקינה.</p>
+    </div>
+    <div class="mod">
+      <span class="mid">M5</span>
+      <h4>השוואה וניתוח טמפורלי — Comparison & Change Detection</h4>
+      <p>ניתוח לפי תאריכי עבר כדי לראות שינויים במשתנה מסוים, והשוואה של מאגרי היסטוריה ביחס למה שקיים עכשיו. סיווג ישויות לפי סטטוס: חדשות / לא קיימות במאגר / צריכות תיקוף ועדכון.</p>
+    </div>
+    <div class="mod">
+      <span class="mid">M6</span>
+      <h4>ייצוא עם סיווגים — Classified Export</h4>
+      <p>ייצוא קבצים בפורמט היעד, תקני, עם סיווג שדות מסוימים בייצוא. פלט מוכן להזרמה ישירה למערכת התפעולית של הלקוח.</p>
+    </div>
+    <div class="mod">
+      <span class="mid">M7</span>
+      <h4>סטטיסטיקה וויזואליזציה — Statistics & Dashboards</h4>
+      <p>חישוב סטטיסטיקות על השכבות (למשל אחוז הישויות בכל שכבת פלט ביחס לשכבת המקור), והצגתן בתרשימים ולוחות מחוונים שמראים מה השתנה.</p>
+    </div>
+  </section>
+  <!-- ============ 7 ============ -->
+  <section id="s7">
+    <span class="sec-num">07 / ARCHITECTURE</span>
+    <h2 class="sec">המבנה הטכני והארכיטקטורה</h2>
+    <h3>מודל הסכמה — מבנה הנתונים</h3>
+    <p>המבנה מבוסס על מודל Feature Dataset קלאסי של ESRI File Geodatabase, כך שהחיבור ל-ArcGIS טריוויאלי — הלקוח פותח את ה-GDB ורואה הכל מאורגן כמו שהוא רגיל:</p>
+    <ul class="clean">
+      <li><b>GDB אחד / בסיס נתונים משותף</b> — המכל המרכזי, ניתן לקישור ל-ArcGIS.</li>
+      <li><b>Feature Dataset לכל קטגוריה</b> — מבנים, כבישים, תאורה, מכוניות, צמחייה, מים, תעלות מים, וכו'.</li>
+      <li><b>שלוש Feature Classes לכל קטגוריה</b> — פוליגון, פוליליין, נקודות.</li>
+    </ul>
+    <h3>שלוש שכבות לוגיות</h3>
+    <table>
+      <tr><th>שכבה</th><th>תפקיד</th><th>הערה</th></tr>
+      <tr><td><b>AI Extraction</b></td><td>זיהוי וחילוץ פיצ'רים מאורתופוטו</td><td>מבוסס מודלים קיימים ופתוחים (commodity) — לא היתרון התחרותי שלנו</td></tr>
+      <tr><td><b>Rules Engine</b></td><td>תרגום פיצ'רים שזוהו לסכמת תקן, השמת attributes, ולידציה</td><td>ה-IP הייחודי. כאן הידע בתחום הופך לקוד</td></tr>
+      <tr><td><b>Topology & Export</b></td><td>תיקון גיאומטריה, ולידציה, ייצוא תקני מסווג</td><td>שכבת ה"רק מתוקן"</td></tr>
+    </table>
+    <h3>החלטה פתוחה: פלטפורמה</h3>
+    <p>שתי דרכים, עם השלכות שונות על זמן הפיתוח — צריך להחליט מוקדם:</p>
+    <ul class="clean">
+      <li><b>Web App</b> — הלקוח עולה בדפדפן, מעלה אורתופוטו, מוריד GDB. נגיש, קל להדגים, לא דורש התקנה.</li>
+      <li><b>ArcGIS Pro Plugin</b> — משתלב ישירות בכלי שהלקוחות כבר עובדים בו. פחות חיכוך אימוץ, יותר מורכב טכנית.</li>
+    </ul>
+    <div class="box opp">
+      <span class="tag">// סטאק מועמד</span>
+      צד-לקוח Web: Next.js. צד-שרת: Python (התאמה טבעית לעולם הגיאו — GDAL, GeoPandas, Shapely). מסד נתונים מרחבי: PostGIS. מודלי זיהוי: SAM / Segment-Geospatial וכד'. הסטאק הסופי ייקבע לפי החלטת הפלטפורמה.
+    </div>
+  </section>
+  <!-- ============ 8 ============ -->
+  <section id="s8">
+    <span class="sec-num">08 / MVP STRATEGY</span>
+    <h2 class="sec">אסטרטגיית MVP — הוודג'</h2>
+    <p class="lead">העיקרון: לא לבנות הכל. לבנות פרוסה אחת end-to-end שעובדת מצוין, ומספרת את כל הסיפור הגדול בלי לחייב אותנו לבנות אותו.</p>
+    <h3>איפה רחב ואיפה צר</h3>
+    <ul class="clean">
+      <li><b>הסכמה — מקיפה.</b> בונים את כל מבנה ה-GDB לכל הקטגוריות והגיאומטריות. זו עבודת תכן, מהירה. במצגת זה נראה מלא ורציני.</li>
+      <li><b>ה-AI — צר.</b> מאמנים באמת רק על שלוש קטגוריות שמדגימות את כל שלוש הגיאומטריות: <span class="orange">מבנים (פוליגון), כבישים (פוליליין), עמודי תאורה (נקודה)</span>.</li>
+    </ul>
+    <p>למה צר: אי אפשר לאמן מודל מדויק על שמונה קטגוריות בארבעה-שישה שבועות. פיזור = כל קטגוריה ב-40% דיוק = הדגמה גרועה. שלוש קטגוריות ב-90% דיוק = הדגמה שמוכרת.</p>
+    <h3>תרחיש ההדגמה ל-Demo Day</h3>
+    <p>אורתופוטו נכנס ← המערכת מזהה ומדגתזת ← הפלט הוא GDB עם השכבות מאוכלסות נכון, attributes לפי תקן, וטופולוגיה תקינה. הסיפור: "המודלים אצלנו plugins. אימנו את הראשונים בארבעה שבועות. כל קטגוריה נוספת = שבועיים של אימון על דאטה לקוח."</p>
+    <h3>שלבים</h3>
+    <div class="phase">
+      <span class="em-ico">🟢</span>
+      <div class="pbody">
+        <div class="ptime">שלב 1 · שבועות 1–2</div>
+        <h4>תכן סכמה + תשתית</h4>
+        <p>בניית מודל ה-GDB המלא, ממשק העלאת אורתופוטו, ובחירת מקור דאטה אזרחי-פתוח להדגמה.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">🟡</span>
+      <div class="pbody">
+        <div class="ptime">שלב 2 · שבועות 3–4</div>
+        <h4>זיהוי + Rules Engine</h4>
+        <p>חיבור מודל זיהוי קיים, ובניית מנוע התרגום לתקן עבור שלוש הקטגוריות הנבחרות.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">🟠</span>
+      <div class="pbody">
+        <div class="ptime">שלב 3 · שבועות 5–6</div>
+        <h4>תיקון טופולוגיה + ייצוא</h4>
+        <p>תיקון overlap וקווים חצויים, ולידציה, וייצוא GDB תקני. ליטוש תרחיש ההדגמה.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">🔵</span>
+      <div class="pbody">
+        <div class="ptime">Stretch</div>
+        <h4>השוואה טמפורלית + סטטיסטיקה</h4>
+        <p>אם נשאר זמן: מודול השוואה בין תאריכים ולוח סטטיסטיקות. מחזק מאוד את הפיץ' אבל לא חוסם.</p>
+      </div>
+    </div>
+  </section>
+  <!-- ============ 9 ============ -->
+  <section id="s9">
+    <span class="sec-num">09 / MARKET</span>
+    <h2 class="sec">שוק, תחרות ו-Go-to-Market</h2>
+    <h3>נוף תחרותי</h3>
+    <table>
+      <tr><th>שחקן</th><th>מה הם עושים</th><th>הפער שאנחנו ממלאים</th></tr>
+      <tr><td><b>Esri (ArcGIS)</b></td><td>הסטנדרט בתעשייה — Pro, Data Reviewer, Image Analyst</td><td>כבד, יקר, דורש מומחיות; הרכיבים מפוזרים ולא AI-native</td></tr>
+      <tr><td><b>Ecopia AI / Picterra</b></td><td>אוטו-דיגיטיזציה מבוססת AI</td><td>נותנים גיאומטריה — לא שכבת תקן, סיווג וטופולוגיה תקנית</td></tr>
+      <tr><td><b>Bunting Labs</b></td><td>וקטוריזציה מסייעת-AI</td><td>צר, לא פלטפורמת ניהול מלאה</td></tr>
+      <tr><td><b>FME / Safe Software</b></td><td>המרת פורמטים ו-ETL גיאו</td><td>המרה כן — זיהוי, תיקון, וניתוח טמפורלי לא</td></tr>
+    </table>
+    <div class="box insight">
+      <span class="tag">// הבידול שלנו</span>
+      היתרון הוא לא הראייה הממוחשבת — זה כבר commodity. היתרון הוא <b>שכבת התקן</b>: הידע איך נראית שכבה חוקית, מתויגת ומסווגת נכון. את הידע הזה אי אפשר להוריד מ-GitHub.
+    </div>
+    <h3>Go-to-Market — קודם אזרחי</h3>
+    <p>נכנסים דרך השוק האזרחי שבו מחזורי המכירה קצרים, ומשם בונים אמינות לכניסה הביטחונית:</p>
+    <ul class="clean">
+      <li><b>רשויות מקומיות</b> — GIS עירוני, ניהול תשתית, אכיפת בנייה.</li>
+      <li><b>חברות תשתית</b> — חשמל, מים, כבישים, תקשורת.</li>
+      <li><b>חקלאות וביטוח</b> — ניטור שטחים, הערכת נזק, זיהוי שינויים.</li>
+      <li><b>ביטחוני (יעד אסטרטגי)</b> — דרך המאיץ, מאפ״ת, וקשרי התעשייה.</li>
+    </ul>
+  </section>
+  <!-- ============ 10 ============ -->
+  <section id="s10">
+    <span class="sec-num">10 / TEAM</span>
+    <h2 class="sec">הצוות ותפקיד השותף</h2>
+    <h3>מה אני מביאה</h3>
+    <ul class="clean">
+      <li><b>ידע עומק בתחום.</b> ניסיון מעשי בעבודה עם תקנים גיאו-מרחביים, GDB ו-Shapefiles, ניתוחי שינוי קרקע, חישובי גובה, סיווגי שדות, ותיקוני טופולוגיה. זה הידע שאף מתחרה לא מחזיק.</li>
+      <li><b>יכולת פיתוח Full-Stack.</b> בניית מערכות end-to-end — Next.js, פייתון, מסדי נתונים, אוטומציות. אני יכולה לבנות את ה-MVP בפועל.</li>
+      <li><b>ניסיון יזמי.</b> ניהול מוצרים ולקוחות תחת סטודיו עצמאי.</li>
+    </ul>
+    <h3>למה אני מחפשת שותף</h3>
+    <p>בנייה טכנית של מערכת כזו דורשת מיקוד מלא. אני צריכה מישהו שייקח את החצי השני:</p>
+    <ul class="clean">
+      <li><b>ניהול פרויקט</b> — תכנון, אבני דרך, שמירה על לוחות הזמנים של המאיץ.</li>
+      <li><b>פיתוח עסקי</b> — איתור לקוחות אזרחיים ראשונים, ניהול שיחות פיילוט.</li>
+      <li><b>התנהלות מול המאיץ</b> — מנטורים, סדנאות, הכנה ל-Demo Day.</li>
+      <li><b>אסטרטגיה ותפעול</b> — שותף לקבלת החלטות, לא רק מבצע.</li>
+    </ul>
+    <div class="box opp">
+      <span class="tag">// מבנה התפקיד</span>
+      התפקיד הוא שותף ומנהל פרויקט — לא עובד. תנאי השותפות (חלוקה, אחריות, ציפיות) ייקבעו יחד בשיחה. המסמך הזה נועד לתת לך את כל התמונה כדי שתגיע לשיחה הזו מיודע.
+    </div>
+  </section>
+  <!-- ============ 11 ============ -->
+  <section id="s11">
+    <span class="sec-num">11 / ROADMAP</span>
+    <h2 class="sec">ציר זמן וצעדים הבאים</h2>
+    <div class="phase">
+      <span class="em-ico">📋</span>
+      <div class="pbody">
+        <div class="ptime">מיידי</div>
+        <h4>יישור קו והחלטת שותפות</h4>
+        <p>שיחה משותפת — סגירת תנאים, חלוקת אחריות, והחלטה אם אנחנו יוצאים לדרך.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">🔍</span>
+      <div class="pbody">
+        <div class="ptime">שבוע 1</div>
+        <h4>אימות פרטי המאיץ + החלטות יסוד</h4>
+        <p>בדיקת תאריכי ProtechT#3 המדויקים, החלטת Web App מול Plugin, ובחירת תקן אזרחי ומקור אורתופוטו להדגמה.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">🛠️</span>
+      <div class="pbody">
+        <div class="ptime">שבועות 1–6</div>
+        <h4>בניית ה-MVP</h4>
+        <p>שלושת השלבים מסעיף 8 — סכמה, זיהוי + Rules Engine, טופולוגיה + ייצוא.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">📝</span>
+      <div class="pbody">
+        <div class="ptime">במקביל</div>
+        <h4>הגשה למאיץ + הכנת פיץ'</h4>
+        <p>מילוי טופס ההגשה, בניית הדאטה-רום, ובניית מצגת סביב תרחיש ההדגמה.</p>
+      </div>
+    </div>
+    <div class="phase">
+      <span class="em-ico">🚀</span>
+      <div class="pbody">
+        <div class="ptime">המשך</div>
+        <h4>פיילוט אזרחי ראשון</h4>
+        <p>סגירת לקוח אזרחי משלם במקביל לתוכנית המאיץ — ההוכחה שהמודל עובד.</p>
+      </div>
+    </div>
+  </section>
+  <!-- ============ 12 ============ -->
+  <section id="s12">
+    <span class="sec-num">12 / DISCIPLINE</span>
+    <h2 class="sec">עקרון ה-Clean Room</h2>
+    <p class="lead">זה לא סעיף משפטי — זו דיסציפלינה שמגינה עלינו, ואני רוצה שתבין אותה לפני שאתה נכנס.</p>
+    <p>המוצר הזה נבנה <span class="em">מאפס</span>, על תקנים אזרחיים ופתוחים ועל דאטה אזרחי בלבד. אנחנו לא מעתיקים, לא מייבאים ולא משחזרים שום חומר קנייני או מסווג משום מקור קודם.</p>
+    <p>מה שאני מביאה לשולחן זו <span class="em">המומחיות</span> — ההבנה איך מתכננים workflow של המרת תקן, תיקון, סיווג ישויות וניתוח. ההבנה הזו היא שלי לחלוטין. אבל כל שורת קוד וכל הגדרת תקן במוצר נבנות כאן, נקי, יש מאין.</p>
+    <div class="box warn">
+      <span class="tag">// למה זה קריטי</span>
+      בסטארטאפ DefTech, סיפור המקור של ה-IP נבחן בזהירות — במיוחד מול מאיץ שמחובר למאפ״ת ולתעשייה הביטחונית. "בנינו על יסודות נקיים ופתוחים" זה נכס. כל דבר אחר זה סיכון. אנחנו עובדים נקי מהיום הראשון, וזה גם סימן בגרות שמשחק לטובתנו.
+    </div>
+    <p>בקיצור: המומחיות נוסעת איתנו, החומרים לא. ככה המוצר 100% שלנו, 100% נקי, ואין שום שאלה מאיפה הוא בא.</p>
+  </section>
+  <div class="divider-dots">● ● ●</div>
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="fmark">בואו נדבר.</div>
+    <p>מסמך פנימי · טיוטה v0.1 · הוכן ע״י ליה מסיקה</p>
+  </footer>
+</div>
+</body>
+</html>

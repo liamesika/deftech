@@ -1,0 +1,23 @@
+id: primary_road_surface
+version: 1
+title: Primary roads must be paved
+description: >
+  Roads classified as 'primary' should have a paved surface (asphalt or
+  concrete). Anything else is almost certainly a misclassification.
+
+target: roads_polyline
+severity: error
+
+when:
+  all:
+    - attr: road_class
+      op: eq
+      value: primary
+    - attr: surface_type
+      op: not_in
+      value: [asphalt, concrete]
+
+action:
+  type: flag
+
+message: "Primary road {{id}} has surface_type={{surface_type}} — expected asphalt or concrete."

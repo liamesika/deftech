@@ -1,0 +1,32 @@
+id: lighting_near_road
+version: 1
+title: Street lighting must be near a road
+description: >
+  Lighting fixtures classified as street_light or lamp_post should be within
+  50 meters of a road centerline. Flood lights are exempt (they sit in lots,
+  fields, or stadiums far from roads).
+
+target: lighting_point
+severity: error
+
+when:
+  all:
+    - attr: fixture_type
+      op: in
+      value: [street_light, lamp_post]
+    - not:
+        spatial:
+          predicate: distance_to
+          reference:
+            feature_class: roads_polyline
+            where:
+              attr: road_class
+              op: in
+              value: [primary, secondary, tertiary, local]
+          operator: lte
+          value_m: 50
+
+action:
+  type: flag
+
+message: "Lighting {{id}} ({{fixture_type}}) has no road within 50m."

@@ -1,0 +1,17 @@
+[project]
+name = "geo-platform-api"
+version = "0.1.0"
+description = "FastAPI backend for the geospatial standards platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic>=2.0",
+  "python-multipart",
+  "aiofiles",
+  "sqlalchemy>=2.0",
+  "asyncpg",
+  "python-dotenv",
+  "boto3"
+]

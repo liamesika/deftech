@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://defTech.local/rules/v1.schema.json",
+  "title": "LIA Rules Engine Rule (v1)",
+  "description": "Schema for a single rule that the LIA rules engine evaluates against a feature class.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "target", "severity", "when"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Stable, machine-readable identifier (snake_case)."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Incremented when the rule's semantics change. Stamped onto features in `lia_rules_version`."
+    },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "target": {
+      "type": "string",
+      "enum": ["buildings_polygon", "roads_polyline", "lighting_point"],
+      "description": "Feature class the rule evaluates over."
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["info", "warning", "error"]
+    },
+    "when": { "$ref": "#/$defs/predicate" },
+    "action": { "$ref": "#/$defs/action" },
+    "message": {
+      "type": "string",
+      "description": "Mustache-style template; {{attr}} is interpolated from the feature row."
+    }
+  },
+
+  "$defs": {
+    "predicate": {
+      "oneOf": [
+        { "$ref": "#/$defs/attrPredicate" },
+        { "$ref": "#/$defs/spatialPredicate" },
+        { "$ref": "#/$defs/logicalAll" },
+        { "$ref": "#/$defs/logicalAny" },
+        { "$ref": "#/$defs/logicalNot" }
+      ]
+    },
+
+    "attrPredicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attr", "op"],
+      "properties": {
+        "attr": {
+          "type": "string",
+          "description": "Attribute name on the target row (snake_case)."
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "eq", "ne", "gt", "gte", "lt", "lte",
+            "in", "not_in", "is_null", "is_not_null"
+          ]
+        },
+        "value": {
+          "description": "Required for all ops except is_null / is_not_null."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "op": { "enum": ["is_null", "is_not_null"] } }
+          },
+          "then": {
+            "not": { "required": ["value"] }
+          },
+          "else": {
+            "required": ["value"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "op": { "enum": ["in", "not_in"] } }
+          },
+          "then": {
+            "properties": { "value": { "type": "array" } }
+          }
+        }
+      ]
+    },
+
+    "spatialPredicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spatial"],
+      "properties": {
+        "spatial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["predicate", "reference"],
+          "properties": {
+            "predicate": {
+              "type": "string",
+              "enum": [
+                "within",
+                "intersects",
+                "contains",
+                "disjoint",
+                "distance_to"
+              ]
+            },
+            "reference": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["feature_class"],
+              "properties": {
+                "feature_class": {
+                  "type": "string",
+                  "enum": [
+                    "buildings_polygon",
+                    "roads_polyline",
+                    "lighting_point"
+                  ]
+                },
+                "where": { "$ref": "#/$defs/predicate" }
+              }
+            },
+            "operator": {
+              "type": "string",
+              "enum": ["lt", "lte", "gt", "gte"],
+              "description": "Only used with predicate=distance_to."
+            },
+            "value_m": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Threshold in meters. Only used with predicate=distance_to."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": { "predicate": { "const": "distance_to" } }
+              },
+              "then": {
+                "required": ["operator", "value_m"]
+              },
+              "else": {
+                "not": { "required": ["operator", "value_m"] }
+              }
+            }
+          ]
+        }
+      }
+    },
+
+    "logicalAll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all"],
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" }
+        }
+      }
+    },
+    "logicalAny": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["any"],
+      "properties": {
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" }
+        }
+      }
+    },
+    "logicalNot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["not"],
+      "properties": {
+        "not": { "$ref": "#/$defs/predicate" }
+      }
+    },
+
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["flag", "set_status", "set_attribute"]
+        },
+        "value": {
+          "description": "Required for set_status (enum value) and set_attribute (any). Ignored for flag."
+        },
+        "attr": {
+          "type": "string",
+          "description": "Required for set_attribute — the attribute to write."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "set_status" } } },
+          "then": {
+            "required": ["value"],
+            "properties": {
+              "value": { "enum": ["valid", "needs_review", "invalid"] }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "set_attribute" } } },
+          "then": { "required": ["attr", "value"] }
+        }
+      ]
+    }
+  }
+}

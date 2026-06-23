@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>טיוטת הגשה — ProtechT #3 Accelerator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4f1e8;
+    --card:#faf8f2;
+    --ink:#1c1e1a;
+    --ink-soft:#4d5046;
+    --olive:#3d4a2a;
+    --olive-bright:#6b7d3f;
+    --orange:#c2552b;
+    --line:#d6cfb9;
+    --slate:#5a6472;
+    --yellow:#d4a017;
+    --green:#5a7a3d;
+    --red:#a83a26;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Assistant',sans-serif;
+    line-height:1.7;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 26px;}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;opacity:.5;
+    background-image:
+      repeating-linear-gradient(115deg, transparent 0 38px, rgba(61,74,42,.04) 38px 39px),
+      radial-gradient(circle at 80% 12%, rgba(194,85,43,.06), transparent 38%),
+      radial-gradient(circle at 8% 78%, rgba(61,74,42,.07), transparent 42%);
+  }
+  /* ---- header ---- */
+  header.cover{
+    padding:64px 0 38px;
+    border-bottom:3px solid var(--ink);
+  }
+  .kicker{
+    font-family:'Space Mono',monospace;
+    font-size:12.5px;letter-spacing:.12em;
+    color:var(--orange);text-transform:uppercase;
+    display:flex;gap:14px;align-items:center;margin-bottom:22px;
+  }
+  .kicker::after{content:"";height:1px;flex:1;background:var(--line);}
+  h1.title{
+    font-family:'Frank Ruhl Libre',serif;
+    font-weight:900;font-size:42px;line-height:1.15;
+    letter-spacing:-.01em;margin-bottom:14px;
+  }
+  .subtitle{
+    font-size:18px;color:var(--ink-soft);font-weight:600;
+    max-width:660px;margin-bottom:28px;
+  }
+  .meta-row{
+    display:flex;flex-wrap:wrap;gap:8px 28px;
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--slate);padding-top:18px;border-top:1px solid var(--line);
+  }
+  .meta-row b{color:var(--ink);font-weight:700;}
+  /* ---- how to use ---- */
+  .howto{
+    background:var(--ink);color:var(--paper);
+    padding:30px 36px;margin:36px 0 28px;border-radius:3px;
+  }
+  .howto h2{
+    font-family:'Space Mono',monospace;font-size:13px;
+    letter-spacing:.14em;text-transform:uppercase;
+    color:#c9b98a;margin-bottom:14px;font-weight:700;
+  }
+  .howto p{font-size:16px;line-height:1.75;color:#e9e6da;margin-bottom:10px;}
+  .howto .legend{
+    display:flex;flex-wrap:wrap;gap:14px;
+    padding-top:14px;margin-top:14px;border-top:1px solid #3a3c36;
+    font-family:'Space Mono',monospace;font-size:11.5px;
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.g{background:var(--green);}
+  .dot.y{background:var(--yellow);}
+  .dot.r{background:var(--red);}
+  /* ---- section ---- */
+  section.group{padding:34px 0 24px;border-bottom:1px solid var(--line);}
+  .gtitle{
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--orange);font-weight:700;letter-spacing:.12em;
+    margin-bottom:6px;
+  }
+  h2.gname{
+    font-family:'Frank Ruhl Libre',serif;font-weight:700;
+    font-size:28px;line-height:1.2;margin-bottom:6px;
+    letter-spacing:-.01em;
+  }
+  .gdesc{color:var(--ink-soft);font-size:15.5px;margin-bottom:18px;}
+  /* ---- field row ---- */
+  .field{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:3px;padding:18px 22px;margin:14px 0;
+    position:relative;
+  }
+  .field-head{
+    display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;
+    padding-bottom:10px;border-bottom:1px dashed var(--line);
+  }
+  .fnum{
+    font-family:'Space Mono',monospace;font-size:11.5px;
+    color:var(--slate);font-weight:700;
+    background:var(--paper);padding:2px 8px;border-radius:2px;
+    flex-shrink:0;
+  }
+  .fname{
+    font-family:'Frank Ruhl Libre',serif;
+    font-weight:700;font-size:19px;color:var(--ink);
+    flex:1;
+  }
+  .fname .en{
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--slate);font-weight:400;margin-right:6px;
+  }
+  .fstatus{
+    font-family:'Space Mono',monospace;font-size:10.5px;
+    font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    padding:3px 10px;border-radius:2px;color:#fff;
+    flex-shrink:0;
+  }
+  .fstatus.g{background:var(--green);}
+  .fstatus.y{background:var(--yellow);color:#3a2a05;}
+  .fstatus.r{background:var(--red);}
+  /* ---- answer block ---- */
+  .ans-label{
+    font-family:'Space Mono',monospace;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;
+    color:var(--olive);font-weight:700;margin-bottom:6px;
+  }
+  .answer{
+    background:#fff;border-right:3px solid var(--olive-bright);
+    padding:12px 16px;margin-bottom:10px;font-size:15.5px;
+    line-height:1.75;direction:ltr;text-align:left;
+    font-family:'Assistant',sans-serif;
+    border-radius:2px;
+  }
+  .answer.rtl{direction:rtl;text-align:right;}
+  .answer.short{font-family:'Space Mono',monospace;font-size:14px;}
+  .note{
+    font-size:14px;color:var(--ink-soft);
+    padding:8px 14px;background:rgba(214,207,185,.3);
+    border-radius:2px;margin-top:8px;
+  }
+  .note b{color:var(--olive);}
+  .note.warn{background:#f7e9e2;color:#5a2810;}
+  .note.warn b{color:var(--orange);}
+  /* ---- summary card ---- */
+  .summary{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:3px;padding:24px 28px;margin:24px 0;
+  }
+  .summary h3{
+    font-family:'Frank Ruhl Libre',serif;font-weight:700;
+    font-size:20px;margin-bottom:10px;color:var(--olive);
+  }
+  ul.clean{list-style:none;margin:8px 0 0;}
+  ul.clean li{position:relative;padding:5px 22px 5px 0;font-size:15px;}
+  ul.clean li::before{
+    content:"▪";position:absolute;right:0;top:5px;
+    color:var(--orange);font-size:13px;
+  }
+  ul.clean li b{color:var(--ink);}
+  /* ---- callout ---- */
+  .box{
+    border-radius:3px;padding:18px 22px;margin:18px 0;
+    border-right:4px solid;font-size:15.5px;
+  }
+  .box .tag{
+    font-family:'Space Mono',monospace;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;
+    font-weight:700;display:block;margin-bottom:6px;
+  }
+  .box.warn{background:#f7e9e2;border-color:var(--orange);}
+  .box.warn .tag{color:var(--orange);}
+  .box.opp{background:#e8edf0;border-color:var(--slate);}
+  .box.opp .tag{color:var(--slate);}
+  .box.insight{background:#eef0e6;border-color:var(--olive-bright);}
+  .box.insight .tag{color:var(--olive);}
+  /* ---- contact card ---- */
+  .contact{
+    background:var(--ink);color:var(--paper);
+    padding:24px 28px;border-radius:3px;margin:24px 0;
+  }
+  .contact h3{
+    font-family:'Space Mono',monospace;font-size:12px;
+    letter-spacing:.14em;text-transform:uppercase;
+    color:#c9b98a;margin-bottom:10px;
+  }
+  .contact-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;
+    font-family:'Space Mono',monospace;font-size:13.5px;
+  }
+  .contact-grid div span{display:block;font-size:11px;color:#c9b98a;margin-bottom:2px;}
+  /* ---- footer ---- */
+  footer{padding:36px 0 60px;text-align:center;}
+  footer p{
+    font-family:'Space Mono',monospace;font-size:12px;
+    color:var(--slate);margin:0;
+  }
+  .divider-dots{
+    text-align:center;color:var(--line);
+    font-size:18px;letter-spacing:.5em;padding:8px 0;
+  }
+  @media(max-width:640px){
+    body{font-size:15px;}
+    h1.title{font-size:30px;}
+    h2.gname{size:23px;}
+    .contact-grid{grid-template-columns:1fr;}
+    .field-head{flex-wrap:wrap;}
+    .wrap{padding:0 18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ============ COVER ============ -->
+  <header class="cover">
+    <div class="kicker">טיוטת עבודה · להגשה · חסוי</div>
+    <h1 class="title">ProtechT #3 · טיוטת הגשה</h1>
+    <p class="subtitle">מילוי מקדים של כל שדות טופס ההגשה למאיץ, עם תשובות מנוסחות באנגלית, סטטוס לכל שדה, ורשימת פריטים שדורשים החלטה לפני שליחה.</p>
+    <div class="meta-row">
+      <span>הוכן ע״י <b>ליה מסיקה</b></span>
+      <span>גרסה <b>0.1</b></span>
+      <span>טופס מקור <b>protecht.tech7.org.il/acc-form</b></span>
+      <span>סטטוס <b>טיוטה · ממתין להחלטות</b></span>
+    </div>
+  </header>
+  <!-- ============ HOW TO USE ============ -->
+  <div class="howto">
+    <h2>// איך להשתמש במסמך הזה</h2>
+    <p>כל שדה בטופס המקורי מופיע כאן בנפרד, עם <b>תשובה מנוסחת באנגלית</b> מוכנה להעתקה, וסטטוס שמראה כמה היא בשלה. הערך הוא לא רק התשובות — אלא גם הצפת ההחלטות הפתוחות לפני שאתם נכנסים לטופס.</p>
+    <p style="color:#c9b98a;font-size:14px;">הטופס עצמו באנגלית, אז התשובות באנגלית. ההסברים והערות העבודה בעברית.</p>
+    <div class="legend">
+      <span><span class="dot g"></span> READY — מוכן לשליחה</span>
+      <span><span class="dot y"></span> NEEDS DECISION — דורש החלטה משותפת איתך והשותף</span>
+      <span><span class="dot r"></span> MISSING — חסר תוכן (וידאו, פיץ' דק, פרטי חברה)</span>
+    </div>
+  </div>
+  <!-- ============ CRITICAL NOTICE ============ -->
+  <div class="box warn">
+    <span class="tag">// הערה קריטית לפני שמתחילים</span>
+    בעת הביקור באתר (מאי 2026), עמוד הטופס מציג הודעה: <i>"A problem was detected in the following Form. Submitting it could result in errors."</i> וטיים-ליין באתר עדיין מראה את תאריכי <b>מחזור #2</b> (07/2025–11/2025). כלומר: ייתכן שטופס מחזור #3 עדיין לא פתוח רשמית. <b>הצעד הראשון לפני כל הגשה:</b> לשלוח מייל ל-Info@tech7.org.il (או להתקשר 050-927-4493) ולוודא שהטופס פעיל ושהמחזור פתוח.
+  </div>
+  <!-- ============ GROUP 1: COMPANY ============ -->
+  <section class="group">
+    <div class="gtitle">GROUP 01 / COMPANY DETAILS</div>
+    <h2 class="gname">פרטי החברה</h2>
+    <p class="gdesc">הבלוק הראשון בטופס — מידע בסיסי על הישות. רוב השדות פה תלויים בהחלטות איתך והשותף (שם, כתובת, התאגדות).</p>
+    <!-- Company -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">01</span>
+        <div class="fname">שם החברה <span class="en">// Company</span></div>
+        <span class="fstatus y">Decision</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">[ Working name — to be decided ]</div>
+      <div class="note"><b>החלטה משותפת:</b> צריך לבחור שם עבודה. הצעות לכיוון: שם נקי באנגלית שמרמז על "תקן" / "סדר" / "שכבה" בעולם הגיאו. עדיף לא שם עברי שצריך תעתיק.</div>
+    </div>
+    <!-- Sector -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">02</span>
+        <div class="fname">סקטור <span class="en">// Sector</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">Dual-Use · DefenceTech / Smart Infrastructure</div>
+      <div class="note"><b>למה זה:</b> מתכתב ישירות עם תחומי העניין שהמאיץ מצהיר עליהם באתר ("smart infrastructure", "situational awareness", "advanced dual-use technologies").</div>
+    </div>
+    <!-- Sub-Sector -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">03</span>
+        <div class="fname">תת-סקטור <span class="en">// Sub-Sector</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">Geospatial Intelligence / GIS Automation / Situational Awareness</div>
+      <div class="note"><b>הטריגרים:</b> "Situational Awareness" הוא מונח שהמאיץ עצמו משתמש בו. שילובו פה מקרב אותנו לעולם הביטחוני בלי לאבד את הזהות האזרחית.</div>
+    </div>
+    <!-- Foundation Year -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">04</span>
+        <div class="fname">שנת ייסוד <span class="en">// Foundation Year</span></div>
+        <span class="fstatus y">Decision</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">2026</div>
+      <div class="note"><b>הערה:</b> אם החברה עדיין לא רשומה — לרשום את השנה הנוכחית כשנת ייסוד פעילות. אם תרשמו חברה לפני ההגשה, השנה תהיה זו.</div>
+    </div>
+    <!-- Employees -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">05</span>
+        <div class="fname">עובדים <span class="en">// Employees</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">2 (Co-founders)</div>
+      <div class="note">נכון להיום — שניים. אם תצטרפו קו-פאונדרים נוספים עד ההגשה, יש לעדכן.</div>
+    </div>
+    <!-- HQ Address -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">06</span>
+        <div class="fname">כתובת מטה <span class="en">// HQ Address</span></div>
+        <span class="fstatus y">Decision</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">[ Address — Israel ]</div>
+      <div class="note"><b>טיפ אסטרטגי:</b> המאיץ מצהיר שהם פתוחים לסטארטאפים מכל הארץ, אבל מעדיפים נכונות לפעילות בנגב המערבי. בטופס שמים את הכתובת האמיתית — אבל ב-"Anything Else" שווה לציין נכונות להגיע לניר-עם / באר שבע.</div>
+    </div>
+    <!-- LLC -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">07</span>
+        <div class="fname">האם רשומים כחברה בע״מ? <span class="en">// LLC (Yes/No)</span></div>
+        <span class="fstatus y">Decision</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">No (yet)</div>
+      <div class="note"><b>הקשר:</b> סביר שעדיין לא רשומים. זה בסדר לחלוטין בשלב הזה — המאיץ מיועד לחברות צעירות.</div>
+    </div>
+    <!-- LLC Aid -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">08</span>
+        <div class="fname">רוצים הצעה משותף משפטי? <span class="en">// LLC Aid (Yes/No)</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">Yes</div>
+      <div class="note"><b>למה כן:</b> זה פתח לרגל בקלות אצל שותף משפטי שעובד עם המאיץ — שירות יקר שמקבלים במחיר נוח / חינם. אין סיבה לא להגיד כן.</div>
+    </div>
+    <!-- Founders LinkedIn -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">09</span>
+        <div class="fname">לינקדאין מייסדים <span class="en">// Founders LinkedIn</span></div>
+        <span class="fstatus r">Missing</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer rtl">צריך להכניס לפחות שני קישורים — שלך ושל השותף. <b>לפני ההגשה:</b> לוודא שהפרופילים מעודכנים עם המוצר/החברה ועם רקע גיאו רלוונטי.</div>
+      <div class="note warn"><b>חובה לפני שליחה:</b> שני הפרופילים חייבים להראות מקצועיים ומיושרים עם הסיפור של החברה. הצוות הוא אחד הקריטריונים הראשיים של המאיץ.</div>
+    </div>
+    <!-- Funds Raised -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">10</span>
+        <div class="fname">סכום שגויס עד היום <span class="en">// Funds Raised</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">$0 (Bootstrapped / Pre-seed)</div>
+      <div class="note">לסמן 0 זה לא נקודה שלילית בשלב הזה. הסיפור הוא "אנחנו בונים לפני שמגייסים" — מה שמהדהד את העקרון של המאיץ של MVP עובד.</div>
+    </div>
+  </section>
+  <!-- ============ GROUP 2: PITCH ============ -->
+  <section class="group">
+    <div class="gtitle">GROUP 02 / THE PITCH</div>
+    <h2 class="gname">הפיץ' — הלב של הטופס</h2>
+    <p class="gdesc">השדות הקריטיים. הם מה שאדם אחד יקרא ב-30 שניות ויחליט אם להמשיך לעיין בכם או לא. נסחנו אותם בקפידה.</p>
+    <!-- Elevator Pitch -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">11</span>
+        <div class="fname">אלוויטור פיץ' <span class="en">// Elevator Pitch</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת — גרסה מהודקת</div>
+      <div class="answer">
+        Geospatial teams across defense, infrastructure, and local government waste thousands of hours every year manually digitizing aerial imagery, cleaning broken topologies, and reconciling layers that don't speak the same standard.
+        <br><br>
+        We're building a single platform that ingests any geospatial input — orthophotos, GDB, Shapefiles, vector layers — and outputs a standardized, AI-tagged, topology-validated dataset, ready to drop into ArcGIS or any operational system. Our differentiator isn't the computer vision (that's commodity); it's the standards-and-classification layer that turns raw geometry into a compliant, usable layer.
+        <br><br>
+        Dual-use by design: we sell to municipalities, utilities, and insurance from day one, while building toward defense and HLS deployment. Our team combines deep domain expertise in geospatial standards and topology with full-stack engineering — we're shipping the MVP in 6 weeks.
+      </div>
+      <div class="ans-label" style="margin-top:14px;">// גרסה קצרה (אם השדה מוגבל)</div>
+      <div class="answer">
+        We turn any geospatial input — orthophotos, GDB, Shapefiles — into a standardized, AI-tagged, topology-validated dataset. The differentiator is the standards layer that maps raw geometry to a compliant, classified output. Dual-use platform: civilian-first GTM (municipalities, utilities) building toward defense and HLS deployment.
+      </div>
+      <div class="note"><b>הערה:</b> השארנו שתי גרסאות כי לרוב המאיצים יש מגבלת תווים על השדה הזה. אם השדה מקבל את הארוכה — כותבים אותה. אם לא, הקצרה היא backup.</div>
+    </div>
+    <!-- Current Stage -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">12</span>
+        <div class="fname">שלב נוכחי <span class="en">// Current Stage</span></div>
+        <span class="fstatus y">Decision</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">MVP in active development — Demo-ready in 6 weeks</div>
+      <div class="note warn"><b>נקודה רגישה:</b> המאיץ אמר במפורש שהם מחפשים "working POC or MVP". אם נכתוב "ideation" או "pre-MVP" — נסתכן. הניסוח המוצע יוצר תחושה של פרויקט שכבר רץ ועושים בו מודולים ספציפיים. <b>חובה</b> שעד ההגשה יהיה משהו ויזואלי להראות (אפילו mockup או demo קצר).</div>
+    </div>
+    <!-- Accelerator Participated -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">13</span>
+        <div class="fname">מאיצים קודמים <span class="en">// Accelerator Participated</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer short">None — ProtechT will be our first</div>
+      <div class="note">תשובה כנה. לא חיסרון.</div>
+    </div>
+    <!-- Website -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">14</span>
+        <div class="fname">אתר אינטרנט <span class="en">// Website URL</span></div>
+        <span class="fstatus r">Missing</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer rtl">צריך לעלות עם דף נחיתה מינימלי — גם דף אחד ב-Vercel/Netlify יספיק. עדיף שיהיה משהו מאשר ריק.</div>
+      <div class="note warn"><b>חובה לפני שליחה:</b> דף נחיתה אחד עם: לוגו, שורת תיאור, האלוויטור פיץ', פרטי הצוות, וצורת קשר. <b>זמן בנייה:</b> חצי יום אם יש לוגו ושם.</div>
+    </div>
+    <!-- Video URL -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">15</span>
+        <div class="fname">קישור לסרטון <span class="en">// Video URL</span></div>
+        <span class="fstatus r">Missing</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer rtl">סרטון של 60–90 שניות שמראה: (1) הבעיה — מסך עם פיצול פורמטים, (2) הפתרון — אורתופוטו נכנס, GDB מתויג יוצא, (3) שורת סיום עם הצוות והבקשה.</div>
+      <div class="note warn"><b>חלופה אם אין זמן:</b> סרטון voice-over של 60 שניות מעל סלייד דק קצר. גם זה יעבוד. <b>אבל ריק זה לא יעבוד.</b></div>
+    </div>
+    <!-- Pitch Deck -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">16</span>
+        <div class="fname">פיץ' דק (קובץ) <span class="en">// Pitch Deck File</span></div>
+        <span class="fstatus r">Missing</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer rtl">PDF של 12–15 שקפים. הוא בעצם תרגום של בריף השותפות שבנינו, רק מקוצר ומותאם לקהל משקיעים/מאיץ.</div>
+      <div class="note"><b>הצעד הבא הטבעי:</b> אחרי שסוגרים פה את הטיוטה, השלב הבא הוא בניית הדק. הוא יחזור על אותו שלד אבל בפורמט שקופית.</div>
+    </div>
+    <!-- Anything Else -->
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">17</span>
+        <div class="fname">משהו נוסף שתרצו להוסיף? <span class="en">// Anything Else</span></div>
+        <span class="fstatus g">Ready</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת</div>
+      <div class="answer">
+        Three things we'd like to flag:
+        <br><br>
+        <b>1. Domain depth.</b> One founder brings deep operational experience working with geospatial standards, GDB/Shapefile pipelines, topology repair, and field classification — knowledge that's not on GitHub and that competitors don't have.
+        <br><br>
+        <b>2. Clean-room IP.</b> The product is being built from scratch on civilian, open standards and open data only. No proprietary or classified material from any prior context is involved. This is a deliberate choice — we want our IP story to be 100% defensible from day one.
+        <br><br>
+        <b>3. Geography.</b> Although based outside the Negev, both founders are fully open to traveling for sessions, pilots, and ecosystem-building activities in Nir-Am and Be'er Sheva, and to exploring long-term presence in the region.
+      </div>
+      <div class="note"><b>למה זה חשוב:</b> זה השדה החופשי היחיד שאפשר להגיד בו דברים שלא נכנסים לפיץ'. שלוש הנקודות פה מגיבות ישירות לדאגות אפשריות של המאיץ — צוות, IP, וגאוגרפיה.</div>
+    </div>
+  </section>
+  <!-- ============ GROUP 3: CONTACT ============ -->
+  <section class="group">
+    <div class="gtitle">GROUP 03 / CONTACT PERSON</div>
+    <h2 class="gname">איש קשר ראשי</h2>
+    <p class="gdesc">השדות הנפרדים בסוף הטופס. אדם אחד נרשם כקשר ראשי — בהמלצה, השותף ש"מנהל את הפרויקט" כי המאיץ ידבר איתו על תיאומים.</p>
+    <div class="field">
+      <div class="field-head">
+        <span class="fnum">18</span>
+        <div class="fname">פרטי קשר אישיים <span class="en">// First/Last Name · Position · Mobile · Email</span></div>
+        <span class="fstatus y">Decision</span>
+      </div>
+      <div class="ans-label">// תשובה מוצעת — מבנה</div>
+      <div class="answer">
+        First Name: [ ___ ]<br>
+        Last Name: [ ___ ]<br>
+        Position: Co-Founder & [CEO / COO]<br>
+        Mobile: [ ___ ]<br>
+        Email: [ ___ ]
+      </div>
+      <div class="note"><b>החלטה משותפת:</b> מי מהשניים יהיה הקשר הראשי? המלצה — מי שייקח את ניהול הפרויקט (השותף), כי הוא יענה על שיחות תיאום. את (ליה) חשובה כ-Founder & CTO/Head of Product בשדות אחרים אבל לאו דווקא ככתובת המייל הראשונה.</div>
+    </div>
+  </section>
+  <!-- ============ DECISIONS SUMMARY ============ -->
+  <section class="group">
+    <div class="gtitle">GROUP 04 / OPEN DECISIONS</div>
+    <h2 class="gname">סיכום — מה צריך להחליט לפני שליחה</h2>
+    <p class="gdesc">חמש החלטות שצריך לקבל יחד עם השותף, ושלושה דליברבלים שחייבים להיות מוכנים.</p>
+    <div class="summary">
+      <h3>החלטות משותפות עם השותף</h3>
+      <ul class="clean">
+        <li><b>שם החברה.</b> שם עבודה באנגלית, נקי, רלוונטי לעולם הגיאו.</li>
+        <li><b>סטטוס התאגדות.</b> רושמים חברה לפני ההגשה או מסמנים No?</li>
+        <li><b>איש קשר ראשי.</b> מי מהשניים נרשם בטופס כקשר הראשי.</li>
+        <li><b>כתובת מטה.</b> מי נותן את הכתובת הרשומה?</li>
+        <li><b>Web App מול ArcGIS Plugin.</b> ההחלטה שמוזכרת בבריף — היא משפיעה על איך מציגים את ה-MVP בפיץ' ובסרטון.</li>
+      </ul>
+    </div>
+    <div class="summary">
+      <h3>דליברבלים חובה לפני שליחה</h3>
+      <ul class="clean">
+        <li><b>דף נחיתה.</b> כתובת URL פעילה — אפילו מינימלית. חצי יום עבודה.</li>
+        <li><b>סרטון 60–90 שניות.</b> ולו סרטון voice-over מעל סלייד דק. ריק לא יעבוד.</li>
+        <li><b>פיץ' דק.</b> 12–15 שקפים PDF. המסמך הבא שנבנה.</li>
+        <li><b>לינקדאין מעודכן × 2.</b> שני הפרופילים מיושרים עם הסיפור.</li>
+      </ul>
+    </div>
+    <div class="box opp">
+      <span class="tag">// סדר עבודה מומלץ</span>
+      <b>שבוע 1:</b> שיחה עם השותף, סגירת חמש ההחלטות, רישום שם דומיין.<br>
+      <b>שבוע 2:</b> דף נחיתה + לוגו ראשוני. בניית פיץ' דק.<br>
+      <b>שבוע 3:</b> הקלטת סרטון. בדיקה ש-#3 פתוח רשמית. שליחה.<br>
+      במקביל לכל השבועות: בניית ה-MVP (סעיף 8 בבריף).
+    </div>
+  </section>
+  <!-- ============ CONTACT INFO ============ -->
+  <div class="contact">
+    <h3>// פרטי המאיץ — אם צריך לפנות</h3>
+    <div class="contact-grid">
+      <div><span>אימייל</span>Info@tech7.org.il</div>
+      <div><span>טלפון</span>050-927-4493</div>
+      <div><span>כתובת</span>Ha'Energia 77, Be'er Sheva (Gav-Yam Negev)</div>
+      <div><span>טופס</span>protecht.tech7.org.il/acc-form</div>
+    </div>
+  </div>
+  <div class="divider-dots">● ● ●</div>
+  <footer>
+    <p>מסמך פנימי · טיוטה v0.1 · הוכן ע״י ליה מסיקה · 2026-05-14</p>
+  </footer>
+</div>
+</body>
+</html>
